@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haven & Co. Real Estate</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --terra:#C4603A;--terra-light:#D4784F;--terra-pale:#F2D4C6;--terra-dim:#8B4429;
+  --cream:#FAF7F2;--cream-2:#F3EDE4;--cream-3:#EAE0D4;
+  --dark:#1C1A18;--dark-2:#2E2A26;
+  --text:#3D3830;--text-dim:#8C8278;--text-light:#B8AFA6;
+  --white:#FFFFFF;--nav-h:76px;--radius:6px;
+}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{background:var(--cream);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;}
+body.locked{overflow:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--cream-2);}
+::-webkit-scrollbar-thumb{background:var(--terra);border-radius:3px;}
+
+/* PAGE TRANSITION */
+#pg-ov{position:fixed;inset:0;background:var(--terra);z-index:9500;pointer-events:none;transform:scaleY(0);transform-origin:top;}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:5000;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 5rem;transition:background .4s,box-shadow .4s;}
+nav.solid{background:rgba(250,247,242,.97);backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(196,96,58,.12);}
+.logo{display:flex;align-items:center;gap:.85rem;cursor:pointer;flex-shrink:0;}
+.logo-mark{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-mark svg{width:44px;height:44px;}
+.logo-name{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:500;color:var(--dark);letter-spacing:.02em;}
+.logo-name span{color:var(--terra);}
+.nav-links{display:flex;list-style:none;margin:0 auto;}
+.nav-links li a{display:block;padding:.5rem 1.3rem;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);cursor:pointer;transition:color .25s;position:relative;}
+.nav-links li a::after{content:'';position:absolute;bottom:0;left:1.3rem;right:1.3rem;height:1.5px;background:var(--terra);transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.nav-links li a:hover,.nav-links li a.active{color:var(--terra);}
+.nav-links li a.active::after,.nav-links li a:hover::after{transform:scaleX(1);}
+.nav-cta{padding:.6rem 1.6rem;background:var(--terra);color:white;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;border:none;cursor:pointer;font-family:'Jost',sans-serif;font-weight:500;transition:background .25s,transform .2s;border-radius:var(--radius);white-space:nowrap;flex-shrink:0;}
+.nav-cta:hover{background:var(--terra-light);transform:translateY(-1px);}
+.nav-ham{display:none;flex-direction:column;gap:5.5px;width:38px;height:38px;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;z-index:6500;flex-shrink:0;}
+.nav-ham span{display:block;width:22px;height:1.5px;background:var(--terra);transition:transform .35s,opacity .25s;transform-origin:center;}
+.nav-ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.nav-ham.open span:nth-child(2){opacity:0;}
+.nav-ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+/* MOBILE NAV — display:none on desktop, only flex at mobile */
+.mob-nav{display:none;}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:var(--nav-h);}
+.page.active{display:block;}
+
+/* ══ HERO ══ */
+.hero{min-height:calc(100vh - var(--nav-h));display:grid;grid-template-columns:55% 45%;overflow:hidden;position:relative;}
+.hero-left{padding:5rem 3.5rem 5rem 5rem;display:flex;flex-direction:column;justify-content:center;background:var(--cream);position:relative;z-index:2;}
+.hero-right{position:relative;overflow:hidden;}
+.hero-bg{width:100%;height:100%;background:linear-gradient(145deg,#E8D8CC 0%,#D4A88A 45%,#C48060 100%);position:relative;}
+.hero-bg::before{content:'';position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(28,26,24,.18));}
+/* floating card */
+.hero-card{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);width:calc(100% - 4rem);max-width:340px;background:white;border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 60px rgba(28,26,24,.22);z-index:3;}
+.hero-card-img{height:155px;background:linear-gradient(135deg,#E4C8B8,#C4806A);}
+.hero-card-body{padding:1.2rem 1.4rem;}
+.hero-card-price{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--terra);line-height:1;margin-bottom:.2rem;}
+.hero-card-name{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--dark);margin-bottom:.3rem;}
+.hero-card-loc{font-size:.72rem;color:var(--text-dim);display:flex;align-items:center;gap:.3rem;margin-bottom:.7rem;}
+.hero-card-feats{display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--text-dim);border-top:1px solid var(--cream-3);padding-top:.7rem;}
+/* floating pill */
+.hero-pill{position:absolute;top:2rem;right:1.5rem;background:white;border-radius:30px;padding:.6rem 1rem;display:flex;align-items:center;gap:.7rem;box-shadow:0 8px 24px rgba(28,26,24,.15);z-index:3;}
+.hero-pill-dot{width:8px;height:8px;border-radius:50%;background:#2A7A4B;box-shadow:0 0 0 3px rgba(42,122,75,.2);flex-shrink:0;}
+.hero-pill-text{font-size:.68rem;color:var(--dark);font-weight:500;white-space:nowrap;}
+/* badge */
+.hero-badge{position:absolute;top:3rem;left:-1px;background:var(--terra);color:white;padding:1.2rem 1.5rem;z-index:4;opacity:0;box-shadow:8px 8px 0 var(--terra-dim);}
+.hero-badge-num{font-family:'Playfair Display',serif;font-size:2rem;line-height:1;}
+.hero-badge-lbl{font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:.2rem;font-family:'Jost',sans-serif;}
+/* left content */
+.hero-eyebrow{font-size:.63rem;letter-spacing:.32em;text-transform:uppercase;color:var(--terra);margin-bottom:1.6rem;display:flex;align-items:center;gap:.75rem;opacity:0;}
+.hero-eyebrow::before{content:'';width:26px;height:1px;background:var(--terra);flex-shrink:0;}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(3.2rem,5.2vw,5.8rem);font-weight:400;line-height:.93;color:var(--dark);margin-bottom:1.6rem;opacity:0;}
+.hero-h1 em{font-style:italic;color:var(--terra);}
+.hero-p{font-size:.95rem;color:var(--text-dim);line-height:1.85;max-width:400px;margin-bottom:2.5rem;opacity:0;}
+.hero-stats{display:flex;gap:2.8rem;margin-bottom:3rem;opacity:0;flex-wrap:wrap;}
+.hs-val{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:500;color:var(--dark);line-height:1;}
+.hs-lbl{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-top:.3rem;}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;}
+.hero-scroll{position:absolute;bottom:2.5rem;left:5rem;display:flex;align-items:center;gap:.8rem;opacity:0;cursor:pointer;}
+.hero-scroll-line{width:36px;height:1px;background:linear-gradient(90deg,var(--terra),transparent);}
+.hero-scroll span{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim);}
+
+/* ══ SEARCH ══ */
+.search-strip{background:var(--white);padding:0 5rem;position:relative;z-index:20;box-shadow:0 8px 32px rgba(60,40,20,.1);}
+.s-tabs{display:flex;border-bottom:1px solid var(--cream-3);}
+.s-tab{padding:1.1rem 2rem;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .25s,border-color .25s;}
+.s-tab.active{color:var(--terra);border-bottom-color:var(--terra);}
+.s-bar{display:flex;flex-wrap:wrap;gap:.6rem;padding:1.4rem 0;align-items:center;}
+.s-field,.s-sel{flex:1;min-width:160px;padding:.85rem 1.1rem;border:1.5px solid var(--cream-3);font-family:'Jost',sans-serif;font-size:.85rem;color:var(--text);outline:none;transition:border-color .25s;background:var(--cream);border-radius:var(--radius);}
+.s-sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%23C4603A' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;padding-right:2.2rem;cursor:pointer;}
+.s-field:focus,.s-sel:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(196,96,58,.1);}
+.s-field::placeholder{color:var(--text-light);}
+.s-btn{padding:.85rem 2rem;background:var(--terra);color:white;border:none;font-family:'Jost',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .25s,transform .2s;border-radius:var(--radius);white-space:nowrap;flex-shrink:0;}
+.s-btn:hover{background:var(--terra-light);transform:translateY(-1px);}
+
+/* ══ SECTIONS ══ */
+.sec{padding:6rem 5rem;}
+.sec-alt{background:var(--cream-2);}
+.sec-dark{background:var(--dark);}
+.sec-terra{background:var(--terra);}
+.sec-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem;flex-wrap:wrap;gap:1.5rem;}
+.sec-hd-c{flex-direction:column;align-items:center;text-align:center;}
+.sec-lbl{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--terra);display:block;margin-bottom:.7rem;}
+.sec-lbl-lt{color:rgba(196,96,58,.7);}
+.sec-h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:400;color:var(--dark);line-height:1.1;}
+.sec-h2 em{font-style:italic;color:var(--terra);}
+.sec-h2-lt{color:white;}
+.sec-h2-lt em{color:var(--terra-pale);}
+.view-all{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;border-bottom:1px solid rgba(196,96,58,.3);padding-bottom:2px;transition:border-color .25s;text-decoration:none;white-space:nowrap;}
+.view-all:hover{border-color:var(--terra);}
+.divider{width:44px;height:2px;background:var(--terra);margin:1.4rem 0;}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 2rem;font-family:'Jost',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all .25s;text-decoration:none;border:none;line-height:1;}
+.btn-terra{background:var(--terra);color:white;}
+.btn-terra:hover{background:var(--terra-light);transform:translateY(-2px);box-shadow:0 6px 20px rgba(196,96,58,.3);}
+.btn-ot{background:transparent;color:var(--terra);border:1.5px solid rgba(196,96,58,.4);}
+.btn-ot:hover{background:var(--terra);color:white;border-color:var(--terra);transform:translateY(-2px);}
+.btn-ol{background:transparent;color:white;border:1.5px solid rgba(255,255,255,.35);}
+.btn-ol:hover{background:white;color:var(--dark);transform:translateY(-2px);}
+
+/* ══ PROPERTY CARDS ══ */
+.prop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;}
+.prop-grid-2{grid-template-columns:repeat(2,1fr);}
+.p-card{background:var(--white);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .35s,box-shadow .35s;box-shadow:0 2px 12px rgba(60,40,20,.07);}
+.p-card:hover{transform:translateY(-7px);box-shadow:0 20px 60px rgba(60,40,20,.14);}
+.p-thumb{height:230px;position:relative;overflow:hidden;}
+.p-thumb-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transition:transform .55s;font-size:.6rem;letter-spacing:.18em;color:rgba(255,255,255,.35);text-transform:uppercase;}
+.p-card:hover .p-thumb-bg{transform:scale(1.06);}
+.p-badge{position:absolute;top:1rem;left:1rem;padding:.28rem .75rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;border-radius:3px;}
+.b-sale{background:var(--terra);color:white;}
+.b-rent{background:var(--dark);color:white;}
+.b-new{background:#2A7A4B;color:white;}
+.p-fav{position:absolute;top:1rem;right:1rem;width:34px;height:34px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .2s;box-shadow:0 2px 8px rgba(0,0,0,.1);border:none;}
+.p-fav:hover{transform:scale(1.1);}
+.p-fav.on{background:var(--terra);}
+.p-fav svg{width:14px;height:14px;stroke:var(--text-dim);fill:none;stroke-width:2;transition:stroke .2s,fill .2s;}
+.p-fav.on svg{stroke:white;fill:white;}
+.p-body{padding:1.4rem 1.5rem;}
+.p-price{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:500;color:var(--terra);margin-bottom:.25rem;line-height:1;}
+.p-price sub{font-size:.78rem;font-family:'Jost',sans-serif;color:var(--text-dim);font-weight:300;}
+.p-name{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--dark);margin-bottom:.3rem;}
+.p-loc{font-size:.76rem;color:var(--text-dim);margin-bottom:1rem;display:flex;align-items:center;gap:.35rem;}
+.p-loc svg{width:11px;height:11px;flex-shrink:0;}
+.p-feats{display:flex;gap:1.1rem;padding-top:.9rem;border-top:1px solid var(--cream-3);}
+.pf{display:flex;align-items:center;gap:.38rem;font-size:.73rem;color:var(--text-dim);}
+.pf svg{width:13px;height:13px;color:var(--terra);flex-shrink:0;}
+
+/* ══ WHY US ══ */
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;margin-top:4rem;}
+.why-card{background:var(--white);border-radius:var(--radius);padding:2.5rem 2rem;box-shadow:0 2px 12px rgba(60,40,20,.07);transition:transform .3s,box-shadow .3s;border-bottom:3px solid transparent;}
+.why-card:hover{transform:translateY(-5px);box-shadow:0 8px 32px rgba(60,40,20,.1);border-bottom-color:var(--terra);}
+.why-icon{width:54px;height:54px;background:var(--terra-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.3rem;color:var(--terra);}
+.why-icon svg{width:24px;height:24px;}
+.why-h{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--dark);margin-bottom:.6rem;}
+.why-p{font-size:.82rem;color:var(--text-dim);line-height:1.75;}
+
+/* ══ AGENT ══ */
+.agent-wrap{display:grid;grid-template-columns:1fr 1fr;gap:7rem;align-items:center;}
+.agent-photo-wrap{position:relative;}
+.agent-photo{aspect-ratio:3/4;background:var(--dark-2);border-radius:var(--radius);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6rem;}
+.agent-photo svg{width:64px;height:64px;color:rgba(196,96,58,.2);}
+.agent-photo span{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(196,96,58,.4);}
+.agent-kpi{position:absolute;bottom:-1.5rem;right:-1.5rem;background:var(--terra);padding:1.6rem 2rem;color:white;border-radius:var(--radius);box-shadow:0 8px 32px rgba(60,40,20,.1);}
+.agent-kpi-num{font-family:'Playfair Display',serif;font-size:2.2rem;line-height:1;}
+.agent-kpi-lbl{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:.25rem;font-family:'Jost',sans-serif;}
+.agent-name{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,3.4rem);font-weight:400;color:white;line-height:1.05;margin-bottom:.4rem;}
+.agent-role{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light);margin-bottom:1.5rem;}
+.agent-bio{color:var(--text-light);font-size:.9rem;line-height:1.9;margin-bottom:2rem;}
+.agent-contacts{display:flex;flex-direction:column;gap:.8rem;margin-bottom:2rem;}
+.agent-ci{display:flex;align-items:center;gap:.9rem;font-size:.84rem;color:var(--text-light);}
+.agent-ci svg{color:var(--terra);flex-shrink:0;}
+.agent-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2.5rem;}
+.agent-tag{padding:.3rem .85rem;border:1px solid rgba(196,96,58,.3);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);border-radius:3px;}
+
+/* ══ TESTIMONIALS ══ */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:4rem;}
+.t-card{background:var(--white);padding:2.5rem;border-radius:var(--radius);box-shadow:0 2px 12px rgba(60,40,20,.07);position:relative;transition:transform .3s,box-shadow .3s;}
+.t-card:hover{transform:translateY(-5px);box-shadow:0 8px 32px rgba(60,40,20,.1);}
+.t-prop{position:absolute;top:1.8rem;right:1.8rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);background:var(--terra-pale);padding:.22rem .65rem;border-radius:3px;}
+.t-stars{color:var(--terra);font-size:.72rem;letter-spacing:.1em;margin-bottom:.7rem;}
+.t-qm{font-family:'Playfair Display',serif;font-size:4.5rem;color:var(--terra-pale);line-height:.65;margin-bottom:.8rem;display:block;}
+.t-txt{font-size:.87rem;color:var(--text-dim);line-height:1.82;font-style:italic;margin-bottom:1.5rem;}
+.t-auth{display:flex;align-items:center;gap:.9rem;}
+.t-av{width:42px;height:42px;border-radius:50%;background:var(--terra-pale);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;color:var(--terra);font-weight:500;}
+.t-name{font-size:.84rem;font-weight:500;color:var(--dark);}
+.t-role{font-size:.7rem;color:var(--text-dim);}
+
+/* ══ LISTINGS PAGE ══ */
+.listings-hero{background:var(--dark);padding:4rem 5rem;position:relative;overflow:hidden;}
+.listings-hero::after{content:'';position:absolute;right:-10%;top:-50%;width:60%;height:200%;background:radial-gradient(ellipse,rgba(196,96,58,.07),transparent 70%);pointer-events:none;}
+.listings-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:400;color:white;margin-bottom:.4rem;}
+.listings-hero h1 em{color:var(--terra);font-style:italic;}
+.listings-hero p{color:var(--text-light);font-size:.9rem;}
+.listings-body{display:grid;grid-template-columns:270px 1fr;gap:2rem;padding:2.5rem 5rem;align-items:start;}
+.filter-panel{background:var(--white);border-radius:var(--radius);padding:2rem;position:sticky;top:calc(var(--nav-h) + .8rem);box-shadow:0 2px 12px rgba(60,40,20,.07);}
+.fp-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--dark);margin-bottom:1.5rem;padding-bottom:.8rem;border-bottom:1px solid var(--cream-3);}
+.fp-group{margin-bottom:1.7rem;}
+.fp-lbl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);margin-bottom:.8rem;display:block;font-weight:500;}
+.fp-opts{display:flex;flex-direction:column;gap:.5rem;}
+.fp-opt{display:flex;align-items:center;gap:.7rem;cursor:pointer;font-size:.83rem;color:var(--text-dim);transition:color .2s;user-select:none;}
+.fp-opt:hover{color:var(--terra);}
+.fp-opt input{width:16px;height:16px;accent-color:var(--terra);cursor:pointer;flex-shrink:0;}
+.fp-range{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.fp-inp,.fp-sel{padding:.6rem .85rem;border:1.5px solid var(--cream-3);font-family:'Jost',sans-serif;font-size:.82rem;color:var(--text);outline:none;border-radius:var(--radius);background:var(--cream);width:100%;transition:border-color .25s;}
+.fp-inp:focus,.fp-sel:focus{border-color:var(--terra);}
+.fp-sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%23C4603A' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;padding-right:2rem;cursor:pointer;}
+.fp-apply{width:100%;padding:.82rem;background:var(--terra);color:white;border:none;font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);font-weight:500;transition:background .25s;margin-top:.5rem;}
+.fp-apply:hover{background:var(--terra-light);}
+.fp-clear{width:100%;padding:.6rem;background:transparent;color:var(--text-dim);border:1.5px solid var(--cream-3);font-family:'Jost',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);margin-top:.5rem;transition:all .25s;}
+.fp-clear:hover{border-color:var(--terra);color:var(--terra);}
+.results-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.4rem;flex-wrap:wrap;gap:.8rem;}
+.results-count{font-size:.82rem;color:var(--text-dim);}
+.results-count strong{color:var(--dark);}
+.sort-sel{padding:.55rem 2rem .55rem .85rem;border:1.5px solid var(--cream-3);font-family:'Jost',sans-serif;font-size:.78rem;color:var(--text);outline:none;border-radius:var(--radius);background:var(--white);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%23C4603A' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;cursor:pointer;}
+
+/* ══ MODAL ══ */
+.modal-bg{position:fixed;inset:0;background:rgba(28,26,24,.75);z-index:7000;display:flex;align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.modal-box{background:var(--white);max-width:920px;width:100%;border-radius:var(--radius);overflow:hidden;transform:translateY(24px) scale(.98);transition:transform .38s;margin:auto;box-shadow:0 32px 80px rgba(0,0,0,.25);}
+.modal-bg.open .modal-box{transform:none;}
+.modal-img{height:380px;position:relative;overflow:hidden;}
+.modal-img-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:.62rem;letter-spacing:.2em;color:rgba(255,255,255,.4);}
+.modal-close{position:absolute;top:1.2rem;right:1.2rem;width:38px;height:38px;background:white;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--dark);transition:background .2s,color .2s;box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:500;}
+.modal-close:hover{background:var(--terra);color:white;}
+.modal-body{display:grid;grid-template-columns:1fr auto;gap:2rem;padding:2.5rem;}
+.modal-price{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--terra);margin-bottom:.3rem;line-height:1;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.55rem;color:var(--dark);margin-bottom:.4rem;}
+.modal-loc{font-size:.83rem;color:var(--text-dim);margin-bottom:1.4rem;display:flex;align-items:center;gap:.4rem;}
+.modal-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.4rem;}
+.modal-tag{padding:.28rem .75rem;background:var(--terra-pale);color:var(--terra);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;}
+.modal-feats{display:flex;gap:1.8rem;padding:1.2rem 0;border-top:1px solid var(--cream-3);border-bottom:1px solid var(--cream-3);margin-bottom:1.4rem;flex-wrap:wrap;}
+.modal-feat{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--text-dim);}
+.modal-feat svg{width:16px;height:16px;color:var(--terra);}
+.modal-desc{font-size:.87rem;color:var(--text-dim);line-height:1.85;margin-bottom:1.5rem;}
+.modal-actions{display:flex;gap:.8rem;flex-wrap:wrap;}
+.modal-aside{display:flex;flex-direction:column;gap:1rem;min-width:180px;}
+.modal-agent{background:var(--cream-2);border-radius:var(--radius);padding:1.4rem;text-align:center;}
+.modal-agent-av{width:54px;height:54px;border-radius:50%;background:var(--terra-pale);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--terra);margin:0 auto .6rem;}
+.modal-agent-nm{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--dark);margin-bottom:.2rem;}
+.modal-agent-rl{font-size:.68rem;color:var(--text-dim);margin-bottom:.8rem;}
+.modal-agent-ph{font-size:.78rem;color:var(--terra);}
+
+/* ══ CALCULATOR ══ */
+.calc-hero{background:var(--cream-2);padding:4rem 5rem;text-align:center;}
+.calc-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4vw,3.5rem);color:var(--dark);}
+.calc-hero h1 em{color:var(--terra);font-style:italic;}
+.calc-hero p{color:var(--text-dim);margin-top:.5rem;font-size:.9rem;}
+.calc-layout{padding:3rem 5rem;display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start;}
+.calc-panel{background:var(--white);border-radius:var(--radius);padding:2.5rem;box-shadow:0 2px 12px rgba(60,40,20,.07);}
+.calc-panel-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark);margin-bottom:2rem;}
+.calc-grp{margin-bottom:1.6rem;}
+.calc-lbl{display:flex;justify-content:space-between;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:.5rem;}
+.calc-lbl-val{color:var(--terra);font-family:'Playfair Display',serif;font-size:.88rem;letter-spacing:0;text-transform:none;}
+.calc-inp{width:100%;padding:.82rem 1.1rem;border:1.5px solid var(--cream-3);font-family:'Jost',sans-serif;font-size:.9rem;color:var(--text);outline:none;border-radius:var(--radius);background:var(--cream);transition:border-color .25s;}
+.calc-inp:focus{border-color:var(--terra);}
+input[type="range"]{width:100%;accent-color:var(--terra);margin-top:.5rem;cursor:pointer;height:4px;}
+.calc-result{background:var(--dark);border-radius:var(--radius);padding:2.5rem;box-shadow:0 20px 60px rgba(60,40,20,.14);position:sticky;top:calc(var(--nav-h) + .8rem);}
+.calc-result-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:white;margin-bottom:1.5rem;}
+.calc-main-card{background:var(--terra);border-radius:var(--radius);padding:2rem;text-align:center;margin-bottom:1.5rem;}
+.calc-amount{font-family:'Playfair Display',serif;font-size:3.2rem;color:white;line-height:1;}
+.calc-amount-lbl{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-top:.4rem;font-family:'Jost',sans-serif;}
+.calc-rows{display:flex;flex-direction:column;}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.calc-row:last-child{border-bottom:none;}
+.calc-row-l{font-size:.8rem;color:var(--text-light);}
+.calc-row-v{font-size:.88rem;color:white;}
+
+/* ══ CONTACT ══ */
+.contact-hero{background:var(--cream-2);padding:4rem 5rem;text-align:center;}
+.contact-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4vw,3.5rem);color:var(--dark);}
+.contact-hero h1 em{color:var(--terra);font-style:italic;}
+.contact-hero p{color:var(--text-dim);margin-top:.5rem;font-size:.9rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.75;}
+.contact-body{display:grid;grid-template-columns:1fr 1.5fr;}
+.contact-left{background:var(--dark);padding:5rem;}
+.contact-right{background:var(--white);padding:5rem;}
+.ci{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:2.2rem;}
+.ci-icon{width:44px;height:44px;background:rgba(196,96,58,.15);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--terra);}
+.ci-lbl{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-light);margin-bottom:.25rem;}
+.ci-val{color:white;font-size:.9rem;line-height:1.5;}
+.cf{display:flex;flex-direction:column;gap:1.2rem;}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.cf-g{display:flex;flex-direction:column;gap:.4rem;}
+.cf-lbl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);}
+.cf-inp,.cf-sel,.cf-ta{background:var(--cream);border:1.5px solid var(--cream-3);color:var(--text);padding:.82rem 1.1rem;font-family:'Jost',sans-serif;font-size:.87rem;font-weight:300;outline:none;transition:border-color .25s;resize:none;width:100%;border-radius:var(--radius);}
+.cf-inp:focus,.cf-sel:focus,.cf-ta:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(196,96,58,.1);}
+.cf-inp::placeholder,.cf-ta::placeholder{color:var(--text-light);}
+.cf-sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%23C4603A' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.4rem;cursor:pointer;background-color:var(--cream);}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.4rem;}
+.slot{padding:.55rem;border:1.5px solid var(--cream-3);background:transparent;font-family:'Jost',sans-serif;font-size:.7rem;color:var(--text-dim);cursor:pointer;border-radius:var(--radius);transition:all .2s;}
+.slot:hover,.slot.on{background:var(--terra);color:white;border-color:var(--terra);}
+.form-ok{display:none;background:rgba(42,122,75,.1);border:1.5px solid rgba(42,122,75,.3);color:#2A7A4B;padding:1rem 1.2rem;border-radius:var(--radius);font-size:.84rem;text-align:center;}
+
+/* ══ FOOTER ══ */
+.footer{background:var(--dark);padding:5rem 5rem 2rem;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;margin-bottom:3.5rem;}
+.footer-brand{font-family:'Playfair Display',serif;font-size:1.3rem;color:white;margin-bottom:.5rem;}
+.footer-brand span{color:var(--terra);}
+.footer-desc{font-size:.82rem;color:var(--text-light);line-height:1.8;max-width:260px;margin-bottom:1.5rem;}
+.footer-social{display:flex;gap:.6rem;}
+.f-soc{width:36px;height:36px;border:1px solid rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-light);cursor:pointer;transition:all .25s;background:none;}
+.f-soc:hover{border-color:var(--terra);color:var(--terra);}
+.f-soc svg{width:14px;height:14px;}
+.f-col-title{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--terra);margin-bottom:1.2rem;display:block;}
+.f-links{display:flex;flex-direction:column;gap:.65rem;}
+.f-links a{font-size:.82rem;color:var(--text-light);cursor:pointer;transition:color .2s;text-decoration:none;}
+.f-links a:hover{color:var(--terra);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.07);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;}
+.f-copy{font-size:.7rem;color:var(--text-light);}
+.f-legal{display:flex;gap:1.5rem;}
+.f-legal a{font-size:.7rem;color:var(--text-light);cursor:pointer;transition:color .2s;}
+.f-legal a:hover{color:var(--terra);}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--dark);color:white;padding:1rem 1.4rem;border-radius:var(--radius);font-size:.82rem;border-left:3px solid var(--terra);transform:translateY(80px);opacity:0;transition:transform .35s,opacity .35s;z-index:8500;max-width:320px;box-shadow:0 20px 60px rgba(60,40,20,.14);pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s;will-change:opacity,transform;}
+.rv.in{opacity:1;transform:none;}
+.rv-l{opacity:0;transform:translateX(-24px);transition:opacity .7s,transform .7s;}
+.rv-l.in{opacity:1;transform:none;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1100px){
+  nav{padding:0 2.5rem;}
+  .sec{padding:4.5rem 2.5rem;}
+  .listings-body,.calc-layout{padding-left:2.5rem;padding-right:2.5rem;}
+  .hero-left{padding:4rem 2.5rem;}
+  .search-strip{padding:0 2.5rem;}
+  .agent-wrap{gap:4rem;}
+  .footer{padding:4rem 2.5rem 1.5rem;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:2.5rem;}
+  .why-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:860px){
+  :root{--nav-h:62px;}
+  nav{padding:0 1.4rem;}
+  .nav-links,.nav-cta{display:none;}
+  .nav-ham{display:flex;}
+  /* mobile nav */
+  .mob-nav{
+    display:flex;position:fixed;inset:0;background:var(--cream);z-index:6000;
+    flex-direction:column;justify-content:center;align-items:center;
+    list-style:none;transform:translateX(100%);pointer-events:none;
+    transition:transform .42s cubic-bezier(.77,0,.18,1);
+  }
+  .mob-nav.open{transform:translateX(0);pointer-events:all;}
+  .mob-nav li{width:100%;border-bottom:1px solid var(--cream-3);}
+  .mob-nav li:first-child{border-top:1px solid var(--cream-3);}
+  .mob-nav li a{display:block;padding:1.3rem 3rem;font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--dark);cursor:pointer;transition:color .2s,padding-left .25s;}
+  .mob-nav li a:hover,.mob-nav li a.active{color:var(--terra);padding-left:3.6rem;}
+  .mob-nav-footer{margin-top:2rem;padding:0 2rem;width:100%;}
+  /* layout */
+  .hero{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .hero-left{padding:3.5rem 1.4rem 4rem;}
+  .hero-scroll{left:1.4rem;}
+  .search-strip{padding:0 1.4rem;}
+  .s-bar{flex-direction:column;}
+  .s-field,.s-sel{min-width:100%;}
+  .s-btn{width:100%;justify-content:center;}
+  .sec{padding:3.5rem 1.4rem;}
+  .listings-hero{padding:3rem 1.4rem;}
+  .listings-body{grid-template-columns:1fr;padding:1.5rem 1.4rem;}
+  .filter-panel{position:static;}
+  .prop-grid{grid-template-columns:1fr;}
+  .prop-grid-2{grid-template-columns:1fr;}
+  .why-grid{grid-template-columns:1fr;}
+  .agent-wrap{grid-template-columns:1fr;gap:3rem;}
+  .agent-photo-wrap{max-width:340px;}
+  .testi-grid{grid-template-columns:1fr;}
+  .calc-hero,.contact-hero{padding:3rem 1.4rem;}
+  .calc-layout{grid-template-columns:1fr;padding:2rem 1.4rem;}
+  .calc-result{position:static;}
+  .contact-body{grid-template-columns:1fr;}
+  .contact-left,.contact-right{padding:3rem 1.4rem;}
+  .cf-row{grid-template-columns:1fr;}
+  .footer{padding:3rem 1.4rem 1.5rem;}
+  .footer-grid{grid-template-columns:1fr;}
+  .footer-bottom{flex-direction:column;text-align:center;}
+  .modal-body{grid-template-columns:1fr;}
+  .modal-aside{display:none;}
+  .modal-img{height:240px;}
+  .modal-box{border-radius:0;}
+  .modal-bg{padding:0;align-items:flex-end;}
+}
+@media(max-width:480px){
+  .hero-stats{gap:1.6rem;}
+  .hero-btns{flex-direction:column;}
+  .hero-btns .btn{text-align:center;justify-content:center;}
+  .slots{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div id="pg-ov"></div>
+<div class="toast" id="toast"></div>
+
+<!-- MOBILE NAV -->
+<ul class="mob-nav" id="mobNav">
+  <li><a class="active" data-page="home">Home</a></li>
+  <li><a data-page="listings">Listings</a></li>
+  <li><a data-page="calculator">Calculator</a></li>
+  <li><a data-page="contact">Contact</a></li>
+  <div class="mob-nav-footer">
+    <button class="btn btn-terra" data-page="contact" style="width:100%;justify-content:center;">Book a Viewing</button>
+  </div>
+</ul>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo" data-page="home">
+    <div class="logo-mark">
+      <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="80" cy="80" r="72" stroke="#C4603A" stroke-width="1.4" opacity="0.35"/>
+        <circle cx="80" cy="80" r="62" stroke="#C4603A" stroke-width="0.7" opacity="0.22"/>
+        <rect x="48" y="50" width="10" height="68" fill="#C4603A"/>
+        <rect x="102" y="50" width="10" height="68" fill="#C4603A"/>
+        <rect x="48" y="80" width="64" height="8" fill="#C4603A"/>
+        <path d="M44 84 Q80 34 116 84" stroke="#C4603A" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+        <line x1="30" y1="130" x2="130" y2="130" stroke="#C4603A" stroke-width="0.9" opacity="0.4"/>
+      </svg>
+    </div>
+    <span class="logo-name">Haven <span>&amp;</span> Co.</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a class="active" data-page="home">Home</a></li>
+    <li><a data-page="listings">Listings</a></li>
+    <li><a data-page="calculator">Calculator</a></li>
+    <li><a data-page="contact">Contact</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:.8rem;">
+    <button class="nav-cta" data-page="contact">Book a Viewing</button>
+    <button class="nav-ham" id="navHam" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-bg" id="propModal">
+  <div class="modal-box">
+    <div class="modal-img">
+      <div class="modal-img-bg" id="mImgBg"></div>
+      <button class="modal-close" id="mClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-main">
+        <div class="modal-price" id="mPrice"></div>
+        <div class="modal-title" id="mTitle"></div>
+        <div class="modal-loc" id="mLoc"></div>
+        <div class="modal-tags" id="mTags"></div>
+        <div class="modal-feats" id="mFeats"></div>
+        <div class="modal-desc" id="mDesc"></div>
+        <div class="modal-actions">
+          <button class="btn btn-terra" data-page="contact">Schedule Viewing</button>
+          <button class="btn btn-ot" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+      <div class="modal-aside">
+        <div class="modal-agent">
+          <div class="modal-agent-av">AW</div>
+          <div class="modal-agent-nm">Alexandra Whitmore</div>
+          <div class="modal-agent-rl">Senior Consultant</div>
+          <div class="modal-agent-ph">+1 (555) 842 9100</div>
+        </div>
+        <button class="btn btn-terra" data-page="contact" style="width:100%;justify-content:center;">Enquire Now</button>
+        <button class="btn btn-ot" style="width:100%;justify-content:center;" onclick="showToast('Saved to your shortlist!')">Save Listing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow" id="h-ey">Premium Real Estate</div>
+      <h1 class="hero-h1" id="h-h1">Find Your<br><em>Perfect</em><br>Haven.</h1>
+      <p class="hero-p" id="h-p">We connect discerning buyers and sellers with exceptional properties — from city penthouses to countryside estates, curated with care.</p>
+      <div class="hero-stats" id="h-st">
+        <div><div class="hs-val counter" data-t="850" data-s="+">0</div><div class="hs-lbl">Properties Sold</div></div>
+        <div><div class="hs-val counter" data-t="12" data-s="">0</div><div class="hs-lbl">Years Experience</div></div>
+        <div><div class="hs-val counter" data-t="98" data-s="%">0</div><div class="hs-lbl">Satisfaction Rate</div></div>
+      </div>
+      <div class="hero-btns" id="h-bt">
+        <button class="btn btn-terra" data-page="listings">Browse Properties</button>
+        <button class="btn btn-ot" data-page="contact">Free Consultation</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-bg">
+        <div class="hero-pill"><div class="hero-pill-dot"></div><div class="hero-pill-text">New listing today · Brooklyn</div></div>
+        <div class="hero-card">
+          <div class="hero-card-img"></div>
+          <div class="hero-card-body">
+            <div class="hero-card-price">$1,250,000</div>
+            <div class="hero-card-name">The Meridian Penthouse</div>
+            <div class="hero-card-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Upper East Side, NY</div>
+            <div class="hero-card-feats"><span>3 Beds</span><span>·</span><span>2 Baths</span><span>·</span><span>2,100 sq ft</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-badge" id="h-bg"><div class="hero-badge-num">#1</div><div class="hero-badge-lbl">Rated Agent<br>in the Region</div></div>
+    </div>
+    <div class="hero-scroll" id="h-sc" onclick="document.querySelector('.search-strip').scrollIntoView({behavior:'smooth'})">
+      <div class="hero-scroll-line"></div><span>Discover</span>
+    </div>
+  </section>
+
+  <div class="search-strip">
+    <div class="s-tabs">
+      <div class="s-tab active">Buy</div>
+      <div class="s-tab">Rent</div>
+      <div class="s-tab">Recently Sold</div>
+    </div>
+    <div class="s-bar">
+      <input class="s-field" type="text" placeholder="📍  Location, city or ZIP code">
+      <select class="s-sel"><option>Property Type</option><option>Apartment</option><option>House</option><option>Townhouse</option><option>Villa</option><option>Penthouse</option></select>
+      <select class="s-sel"><option>Bedrooms</option><option>Studio</option><option>1 Bed</option><option>2 Beds</option><option>3+ Beds</option><option>4+ Beds</option></select>
+      <select class="s-sel"><option>Price Range</option><option>Under $300K</option><option>$300K–$500K</option><option>$500K–$800K</option><option>$800K–$1.2M</option><option>$1.2M+</option></select>
+      <button class="s-btn" data-page="listings">Search</button>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="sec-hd">
+      <div><span class="sec-lbl rv">Handpicked for You</span><h2 class="sec-h2 rv">Featured <em>Properties</em></h2></div>
+      <a class="view-all rv" data-page="listings">View all listings →</a>
+    </div>
+    <div class="prop-grid" id="featGrid"></div>
+  </section>
+
+  <section class="sec sec-alt">
+    <div class="sec-hd sec-hd-c"><div><span class="sec-lbl rv">Why Haven & Co.</span><h2 class="sec-h2 rv">A Different Kind of <em>Agency</em></h2></div></div>
+    <div class="why-grid">
+      <div class="why-card rv"><div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3 class="why-h">Trusted & Verified</h3><p class="why-p">Every listing personally verified. No surprises — transparent, honest representation from start to finish.</p></div>
+      <div class="why-card rv"><div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div><h3 class="why-h">Fast Transactions</h3><p class="why-p">Average 28 days from listing to close. Our streamlined process removes bottlenecks and keeps deals moving.</p></div>
+      <div class="why-card rv"><div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><h3 class="why-h">Expert Network</h3><p class="why-p">Access to off-market listings, vetted mortgage brokers, and an exclusive buyer network built over 12 years.</p></div>
+      <div class="why-card rv"><div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><h3 class="why-h">Best Value</h3><p class="why-p">Competitive fees, no hidden costs. We negotiate hard on your behalf — our record speaks for itself.</p></div>
+    </div>
+  </section>
+
+  <section class="sec sec-dark">
+    <div class="agent-wrap">
+      <div class="agent-photo-wrap rv-l">
+        <div class="agent-photo">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+          <span>Client Photo Here</span>
+        </div>
+        <div class="agent-kpi"><div class="agent-kpi-num">$2.4B</div><div class="agent-kpi-lbl">Total Sales Volume</div></div>
+      </div>
+      <div>
+        <span class="sec-lbl sec-lbl-lt rv">Meet Your Agent</span>
+        <h2 class="agent-name rv">Alexandra<br>Whitmore</h2>
+        <div class="agent-role rv">Senior Real Estate Consultant · Luxury Division</div>
+        <p class="agent-bio rv">With over 12 years navigating the luxury property market, Alexandra has an unmatched understanding of what makes a house a home. Her approach combines market intelligence with genuine personal care — ensuring every client feels heard, informed, and confident at every step.</p>
+        <div class="agent-contacts rv">
+          <div class="agent-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.4 2.18 2 2 0 012.38 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>+1 (555) 842 9100</div>
+          <div class="agent-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>alexandra@havenco.com</div>
+          <div class="agent-ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>New York · Los Angeles · Miami</div>
+        </div>
+        <div class="agent-tags rv"><span class="agent-tag">Luxury Residential</span><span class="agent-tag">Commercial</span><span class="agent-tag">Investment</span><span class="agent-tag">Off-Market</span><span class="agent-tag">Negotiation</span></div>
+        <div class="rv"><button class="btn btn-ol" data-page="contact">Book a Consultation</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-alt">
+    <div class="sec-hd sec-hd-c"><div><span class="sec-lbl rv">Client Stories</span><h2 class="sec-h2 rv">What Our Clients <em>Say</em></h2></div></div>
+    <div class="testi-grid">
+      <div class="t-card rv"><div class="t-prop">Sold $1.2M</div><div class="t-stars">★★★★★</div><span class="t-qm">"</span><p class="t-txt">Alexandra found us our dream home in under 3 weeks. Her market knowledge is extraordinary — she spotted value in a property we'd dismissed and turned it into our forever home.</p><div class="t-auth"><div class="t-av">JM</div><div><div class="t-name">James & Michelle Carter</div><div class="t-role">Buyers · Upper East Side</div></div></div></div>
+      <div class="t-card rv"><div class="t-prop">Sold in 14 days</div><div class="t-stars">★★★★★</div><span class="t-qm">"</span><p class="t-txt">Sold my apartment $85K over asking price. The staging advice, photography, open house — every detail handled with care. I won't use anyone else.</p><div class="t-auth"><div class="t-av">SR</div><div><div class="t-name">Sophia Rodriguez</div><div class="t-role">Seller · Tribeca</div></div></div></div>
+      <div class="t-card rv"><div class="t-prop">Investment Portfolio</div><div class="t-stars">★★★★★</div><span class="t-qm">"</span><p class="t-txt">As a first-time investor I was nervous. Haven & Co. guided me through every step, found two off-market properties, and the returns have been remarkable.</p><div class="t-auth"><div class="t-av">DL</div><div><div class="t-name">David Lin</div><div class="t-role">Investor · Portfolio client</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec sec-terra" style="text-align:center;">
+    <h2 class="rv" style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);color:white;font-weight:400;margin-bottom:1rem;">Ready to find your <em style="color:rgba(255,255,255,.85)">perfect home?</em></h2>
+    <p class="rv" style="color:rgba(255,255,255,.8);font-size:.92rem;max-width:440px;margin:0 auto 2.5rem;line-height:1.75;">Let's have a no-obligation conversation. We'll listen, advise, and guide you every step of the way.</p>
+    <div class="rv" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-ol" data-page="contact">Get in Touch</button>
+      <button class="btn" style="background:white;color:var(--terra);" onclick="showToast('Calling +1 (555) 842 9100…')">Call Now</button>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ LISTINGS ══════════ -->
+<div class="page" id="page-listings">
+  <div class="listings-hero">
+    <span class="sec-lbl rv" style="display:block">Our Listings</span>
+    <h1 class="rv">Browse <em>Properties</em></h1>
+    <p class="rv" style="margin-top:.4rem">Discover our curated selection — homes for sale, rent, and new developments</p>
+  </div>
+  <div class="listings-body">
+    <div class="filter-panel">
+      <div class="fp-title">Filter Properties</div>
+      <div class="fp-group"><span class="fp-lbl">Listing Type</span><div class="fp-opts"><label class="fp-opt"><input type="checkbox" checked> For Sale</label><label class="fp-opt"><input type="checkbox"> For Rent</label><label class="fp-opt"><input type="checkbox"> New Development</label></div></div>
+      <div class="fp-group"><span class="fp-lbl">Property Type</span><div class="fp-opts"><label class="fp-opt"><input type="checkbox" checked> Apartment</label><label class="fp-opt"><input type="checkbox" checked> House</label><label class="fp-opt"><input type="checkbox"> Townhouse</label><label class="fp-opt"><input type="checkbox"> Villa</label><label class="fp-opt"><input type="checkbox"> Penthouse</label></div></div>
+      <div class="fp-group"><span class="fp-lbl">Price Range</span><div class="fp-range"><input class="fp-inp" type="text" placeholder="Min $"><input class="fp-inp" type="text" placeholder="Max $"></div></div>
+      <div class="fp-group"><span class="fp-lbl">Bedrooms</span><select class="fp-sel"><option>Any</option><option>Studio</option><option>1+</option><option>2+</option><option>3+</option><option>4+</option></select></div>
+      <div class="fp-group"><span class="fp-lbl">Bathrooms</span><select class="fp-sel"><option>Any</option><option>1+</option><option>2+</option><option>3+</option></select></div>
+      <div class="fp-group"><span class="fp-lbl">Features</span><div class="fp-opts"><label class="fp-opt"><input type="checkbox"> Parking</label><label class="fp-opt"><input type="checkbox"> Garden / Terrace</label><label class="fp-opt"><input type="checkbox"> Pool</label><label class="fp-opt"><input type="checkbox"> Gym</label><label class="fp-opt"><input type="checkbox"> Concierge</label></div></div>
+      <button class="fp-apply" onclick="showToast('Filters applied!')">Apply Filters</button>
+      <button class="fp-clear" onclick="showToast('Filters cleared')">Clear All</button>
+    </div>
+    <div>
+      <div class="results-hd">
+        <div class="results-count"><strong id="rCount">9</strong> properties found</div>
+        <select class="sort-sel"><option>Newest First</option><option>Price: Low to High</option><option>Price: High to Low</option><option>Most Popular</option></select>
+      </div>
+      <div class="prop-grid prop-grid-2" id="listGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CALCULATOR ══════════ -->
+<div class="page" id="page-calculator">
+  <div class="calc-hero">
+    <span class="sec-lbl rv" style="display:block">Plan Your Purchase</span>
+    <h1 class="rv">Mortgage <em>Calculator</em></h1>
+    <p class="rv">Estimate your monthly repayments instantly. Updates in real time as you adjust.</p>
+  </div>
+  <div class="calc-layout">
+    <div class="calc-panel">
+      <div class="calc-panel-title">Loan Details</div>
+      <div class="calc-grp"><label class="calc-lbl">Home Price <span class="calc-lbl-val" id="lv-price">$500,000</span></label><input class="calc-inp" type="number" id="ip-price" value="500000" min="50000" max="10000000" step="10000" oninput="syncR('price');calc()"><input type="range" id="rn-price" min="50000" max="5000000" step="10000" value="500000" oninput="syncI('price');calc()"></div>
+      <div class="calc-grp"><label class="calc-lbl">Down Payment % <span class="calc-lbl-val" id="lv-down">20% ($100,000)</span></label><input class="calc-inp" type="number" id="ip-down" value="20" min="0" max="100" step="1" oninput="syncR('down');calc()"><input type="range" id="rn-down" min="0" max="100" step="1" value="20" oninput="syncI('down');calc()"></div>
+      <div class="calc-grp"><label class="calc-lbl">Interest Rate <span class="calc-lbl-val" id="lv-rate">6.5%</span></label><input class="calc-inp" type="number" id="ip-rate" value="6.5" min="0.1" max="20" step="0.1" oninput="syncR('rate');calc()"><input type="range" id="rn-rate" min="0.5" max="15" step="0.1" value="6.5" oninput="syncI('rate');calc()"></div>
+      <div class="calc-grp"><label class="calc-lbl">Loan Term <span class="calc-lbl-val" id="lv-term">30 years</span></label><select class="calc-inp" id="ip-term" onchange="calc()"><option value="30" selected>30 years</option><option value="25">25 years</option><option value="20">20 years</option><option value="15">15 years</option><option value="10">10 years</option></select></div>
+      <div class="calc-grp"><label class="calc-lbl">Annual Property Tax <span class="calc-lbl-val" id="lv-tax">$5,000</span></label><input class="calc-inp" type="number" id="ip-tax" value="5000" oninput="calc()"></div>
+      <div class="calc-grp"><label class="calc-lbl">Annual Insurance <span class="calc-lbl-val" id="lv-ins">$1,200</span></label><input class="calc-inp" type="number" id="ip-ins" value="1200" oninput="calc()"></div>
+    </div>
+    <div class="calc-result">
+      <div class="calc-result-title">Monthly Payment Summary</div>
+      <div class="calc-main-card"><div class="calc-amount" id="c-total">$3,160</div><div class="calc-amount-lbl">Estimated Monthly Payment</div></div>
+      <div class="calc-rows">
+        <div class="calc-row"><span class="calc-row-l">Principal & Interest</span><span class="calc-row-v" id="c-pi">$2,528</span></div>
+        <div class="calc-row"><span class="calc-row-l">Property Tax / mo</span><span class="calc-row-v" id="c-tax">$417</span></div>
+        <div class="calc-row"><span class="calc-row-l">Home Insurance / mo</span><span class="calc-row-v" id="c-ins">$100</span></div>
+        <div class="calc-row"><span class="calc-row-l">Loan Amount</span><span class="calc-row-v" id="c-loan">$400,000</span></div>
+        <div class="calc-row"><span class="calc-row-l">Total Interest Paid</span><span class="calc-row-v" id="c-int">$510,080</span></div>
+        <div class="calc-row"><span class="calc-row-l">Total Cost of Loan</span><span class="calc-row-v" id="c-cost">$910,080</span></div>
+      </div>
+      <div style="margin-top:1.5rem;"><button class="btn btn-ol" data-page="contact" style="width:100%;justify-content:center;">Talk to a Mortgage Advisor</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CONTACT ══════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-hero">
+    <span class="sec-lbl rv" style="display:block">Get in Touch</span>
+    <h1 class="rv">Let's Find Your <em>Dream Home</em></h1>
+    <p class="rv">Whether you're buying, selling, or exploring — we're here with no pressure and no obligation.</p>
+  </div>
+  <div class="contact-body">
+    <div class="contact-left">
+      <span class="sec-lbl rv">Direct Contact</span>
+      <div class="divider rv"></div>
+      <div class="ci rv"><div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.4 2.18 2 2 0 012.38 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></div><div><div class="ci-lbl">Phone</div><div class="ci-val">+1 (555) 842 9100</div></div></div>
+      <div class="ci rv"><div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><div class="ci-lbl">Email</div><div class="ci-val">hello@havenco.com</div></div></div>
+      <div class="ci rv"><div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="ci-lbl">Office</div><div class="ci-val">245 Park Avenue, Suite 1200<br>New York, NY 10167</div></div></div>
+      <div class="ci rv"><div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div><div><div class="ci-lbl">Office Hours</div><div class="ci-val">Mon – Sat: 9am – 7pm<br>Sunday: 11am – 4pm</div></div></div>
+      <div style="margin-top:2.5rem" class="rv">
+        <p style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-light);margin-bottom:1rem;">Follow Us</p>
+        <div style="display:flex;gap:.6rem;">
+          <button class="f-soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></button>
+          <button class="f-soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></button>
+          <button class="f-soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="contact-right">
+      <form class="cf" id="cForm" onsubmit="submitCF(event)">
+        <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark);margin-bottom:1.2rem;">Send an Enquiry</div>
+        <div class="cf-row"><div class="cf-g"><label class="cf-lbl">First Name</label><input class="cf-inp" type="text" placeholder="James" required></div><div class="cf-g"><label class="cf-lbl">Last Name</label><input class="cf-inp" type="text" placeholder="Carter" required></div></div>
+        <div class="cf-row"><div class="cf-g"><label class="cf-lbl">Email</label><input class="cf-inp" type="email" placeholder="you@email.com" required></div><div class="cf-g"><label class="cf-lbl">Phone</label><input class="cf-inp" type="tel" placeholder="+1 (555) 000 0000"></div></div>
+        <div class="cf-g"><label class="cf-lbl">I'm interested in</label><select class="cf-sel"><option>Buying a property</option><option>Selling my property</option><option>Renting</option><option>Investment advice</option><option>Property valuation</option></select></div>
+        <div class="cf-g"><label class="cf-lbl">Budget Range</label><select class="cf-sel"><option>Select budget…</option><option>Under $300K</option><option>$300K–$500K</option><option>$500K–$800K</option><option>$800K–$1.2M</option><option>$1.2M+</option></select></div>
+        <div class="cf-g">
+          <label class="cf-lbl">Preferred Viewing Times</label>
+          <div class="slots">
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Mon AM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Mon PM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Tue AM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Tue PM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Wed AM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Wed PM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Thu AM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Sat AM</button>
+            <button type="button" class="slot" onclick="this.classList.toggle('on')">Sat PM</button>
+          </div>
+        </div>
+        <div class="cf-g"><label class="cf-lbl">Message</label><textarea class="cf-ta" rows="4" placeholder="Tell us what you're looking for…"></textarea></div>
+        <button type="submit" class="btn btn-terra" style="align-self:flex-start;">Send Enquiry</button>
+        <div class="form-ok" id="cOk">✓ Message received! We'll be in touch within 24 hours.</div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand" style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem;">
+        <svg viewBox="0 0 160 160" fill="none" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="80" r="72" stroke="#C4603A" stroke-width="1.4" opacity="0.4"/>
+          <circle cx="80" cy="80" r="62" stroke="#C4603A" stroke-width="0.7" opacity="0.25"/>
+          <rect x="48" y="50" width="10" height="68" fill="#C4603A"/>
+          <rect x="102" y="50" width="10" height="68" fill="#C4603A"/>
+          <rect x="48" y="80" width="64" height="8" fill="#C4603A"/>
+          <path d="M44 84 Q80 34 116 84" stroke="#C4603A" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <line x1="30" y1="130" x2="130" y2="130" stroke="#C4603A" stroke-width="0.9" opacity="0.4"/>
+        </svg>
+        <span>Haven <span>&amp;</span> Co.</span>
+      </div>
+      <p class="footer-desc">Premium real estate services for discerning buyers and sellers. Building lasting relationships through trust, transparency, and results.</p>
+      <div class="footer-social">
+        <button class="f-soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></button>
+        <button class="f-soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg></button>
+        <button class="f-soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></button>
+      </div>
+    </div>
+    <div><span class="f-col-title">Properties</span><div class="f-links"><a data-page="listings">All Listings</a><a data-page="listings">For Sale</a><a data-page="listings">For Rent</a><a data-page="listings">New Developments</a><a data-page="listings">Luxury Homes</a></div></div>
+    <div><span class="f-col-title">Company</span><div class="f-links"><a data-page="home">About Haven & Co.</a><a data-page="home">Meet the Team</a><a data-page="home">Testimonials</a><a data-page="calculator">Mortgage Calculator</a></div></div>
+    <div><span class="f-col-title">Contact</span><div class="f-links"><a data-page="contact">Book a Viewing</a><a data-page="contact">Free Valuation</a><a>+1 (555) 842 9100</a><a>hello@havenco.com</a><a>245 Park Ave, New York</a></div></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="f-copy">© 2025 Haven & Co. Real Estate. All rights reserved.</div>
+    <div class="f-legal"><a>Privacy Policy</a><a>Terms of Service</a><a>Cookie Policy</a></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script>
+/* ── DATA ── */
+const PROPS=[
+  {id:1,price:'$1,250,000',tag:'sale',badge:'b-sale',bl:'For Sale',title:'The Meridian Penthouse',loc:'Upper East Side, NY',beds:3,baths:2,sqft:2100,type:'Penthouse',desc:'Breathtaking skyline views from this fully renovated penthouse. Chef\'s kitchen, private terrace, concierge, underground parking. Move-in ready.',grad:'#E8D0C0,#C4856A'},
+  {id:2,price:'$4,800/mo',tag:'rent',badge:'b-rent',bl:'For Rent',title:'Riverside Garden Apartment',loc:'Chelsea, NY',beds:2,baths:1,sqft:980,type:'Apartment',desc:'Charming garden-facing apartment on a quiet Chelsea street. Exposed brick, hardwood floors, modern kitchen. Pets considered.',grad:'#D9C9BE,#C49882'},
+  {id:3,price:'$875,000',tag:'sale',badge:'b-new',bl:'New',title:'Cobblestone Townhouse',loc:'Brooklyn Heights, NY',beds:4,baths:3,sqft:2800,type:'Townhouse',desc:'Elegant four-storey townhouse with private garden and roof terrace. Period features lovingly preserved alongside premium modern finishes.',grad:'#EAD8CD,#C4845A'},
+  {id:4,price:'$2,100,000',tag:'sale',badge:'b-sale',bl:'For Sale',title:'The Glass House',loc:'Tribeca, NY',beds:4,baths:3,sqft:3200,type:'House',desc:'Architect-designed with floor-to-ceiling glazing, double-height living space, and a private courtyard garden. One of Tribeca\'s finest.',grad:'#D5C5BC,#BC8070'},
+  {id:5,price:'$3,200/mo',tag:'rent',badge:'b-rent',bl:'For Rent',title:'Central Park Studio',loc:'Upper West Side, NY',beds:1,baths:1,sqft:580,type:'Apartment',desc:'Bright studio with Central Park views, newly renovated bathroom, walk-in closet. Steps from the park, subway, and top dining.',grad:'#E0CFC5,#D09278'},
+  {id:6,price:'$680,000',tag:'sale',badge:'b-sale',bl:'For Sale',title:'Sundrenched Loft',loc:'Williamsburg, NY',beds:2,baths:2,sqft:1450,type:'Apartment',desc:'Industrial chic loft with 14-ft ceilings, polished concrete floors, chef\'s kitchen. Building gym and rooftop terrace included.',grad:'#DCCCC2,#C87A5E'},
+  {id:7,price:'$5,500/mo',tag:'rent',badge:'b-rent',bl:'For Rent',title:'Park Slope Brownstone Floor',loc:'Park Slope, NY',beds:3,baths:2,sqft:1700,type:'Apartment',desc:'Entire parlour floor of a beautiful brownstone. Garden access, original fireplaces, bay windows. One of Brooklyn\'s finest.',grad:'#E3D0C4,#CC8B6A'},
+  {id:8,price:'$3,400,000',tag:'sale',badge:'b-new',bl:'New',title:'Hudson River Estate',loc:'Upper Manhattan, NY',beds:6,baths:5,sqft:5800,type:'House',desc:'Exceptional estate with private river frontage, heated pool, tennis court, and guest cottage. A rare and extraordinary offering.',grad:'#D7C4BA,#C07868'},
+  {id:9,price:'$495,000',tag:'sale',badge:'b-sale',bl:'For Sale',title:'Murray Hill Classic',loc:'Murray Hill, NY',beds:1,baths:1,sqft:720,type:'Apartment',desc:'Immaculate pre-war one-bedroom with high ceilings and sunny south-facing exposure. Original details with all modern conveniences.',grad:'#E5D6CC,#CA9074'},
+];
+
+function cardHTML(p){
+  return`<div class="p-card" onclick="openModal(${p.id})" style="opacity:1">
+    <div class="p-thumb">
+      <div class="p-thumb-bg" style="background:linear-gradient(135deg,${p.grad})">PHOTO</div>
+      <span class="p-badge ${p.badge}">${p.bl}</span>
+      <button class="p-fav" onclick="event.stopPropagation();this.classList.toggle('on');showToast(this.classList.contains('on')?'Saved to shortlist':'Removed from shortlist')">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      </button>
+    </div>
+    <div class="p-body">
+      <div class="p-price">${p.price}${p.tag==='rent'?'<sub>/mo</sub>':''}</div>
+      <div class="p-name">${p.title}</div>
+      <div class="p-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${p.loc}</div>
+      <div class="p-feats">
+        <div class="pf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>${p.beds} Beds</div>
+        <div class="pf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M4 12a2 2 0 01-2-2V6a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2M4 12v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg>${p.baths} Baths</div>
+        <div class="pf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>${p.sqft.toLocaleString()} ft²</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('featGrid').innerHTML=PROPS.slice(0,6).map(cardHTML).join('');
+document.getElementById('listGrid').innerHTML=PROPS.map(cardHTML).join('');
+/* Cards injected by JS — make them visible immediately, no reveal needed */
+document.querySelectorAll('.p-card').forEach(c=>c.style.opacity='1');
+/* Stagger them in with GSAP instead */
+gsap.from('#featGrid .p-card',{opacity:0,y:40,duration:.7,stagger:.1,ease:'power3.out',delay:.4});
+gsap.from('#listGrid .p-card',{opacity:0,y:40,duration:.7,stagger:.08,ease:'power3.out',delay:.2});
+
+/* ── NAV ── */
+const navEl=document.getElementById('nav');
+window.addEventListener('scroll',()=>navEl.classList.toggle('solid',window.scrollY>50),{passive:true});
+const ham=document.getElementById('navHam');
+const mobNav=document.getElementById('mobNav');
+ham.addEventListener('click',()=>{
+  const o=ham.classList.toggle('open');
+  mobNav.classList.toggle('open',o);
+  document.body.classList.toggle('locked',o);
+  ham.setAttribute('aria-expanded',o);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ham.classList.remove('open');mobNav.classList.remove('open');document.body.classList.remove('locked');}});
+
+/* ── ROUTING ── */
+const ov=document.getElementById('pg-ov');
+let cur='home',busy=false;
+function goTo(id){
+  if(id===cur||busy)return;busy=true;
+  ham.classList.remove('open');mobNav.classList.remove('open');document.body.classList.remove('locked');
+  const tl=gsap.timeline({onComplete:()=>{busy=false;}});
+  tl.to(ov,{scaleY:1,duration:.38,ease:'power3.inOut',transformOrigin:'top'})
+    .call(()=>{
+      document.getElementById('page-'+cur).classList.remove('active');
+      document.getElementById('page-'+id).classList.add('active');
+      window.scrollTo(0,0);cur=id;
+      document.querySelectorAll('.nav-links a,.mob-nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===id));
+      setTimeout(initRev,60);
+      if(id==='home')initHome();
+      if(id==='calculator')calc();
+    })
+    .to(ov,{scaleY:0,duration:.38,ease:'power3.inOut',transformOrigin:'bottom'});
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-page]');
+  if(el&&el.dataset.page){e.preventDefault();goTo(el.dataset.page);}
+});
+
+/* ── REVEALS ── */
+function initRev(){
+  const els=document.querySelectorAll('#page-'+cur+' .rv:not(.in),#page-'+cur+' .rv-l:not(.in)');
+  if(!els.length)return;
+  const obs=new IntersectionObserver(en=>{
+    en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:.05,rootMargin:'0px 0px 0px 0px'});
+  els.forEach(el=>obs.observe(el));
+  /* immediately reveal anything already in viewport */
+  setTimeout(()=>{
+    els.forEach(el=>{
+      const r=el.getBoundingClientRect();
+      if(r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+    });
+  },100);
+}
+
+/* ── HOME HERO ── */
+function initHome(){
+  const ids=['h-ey','h-h1','h-p','h-st','h-bt','h-bg','h-sc'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)gsap.set(el,{opacity:0,y:28});});
+  const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.to('#h-ey',{opacity:1,y:0,duration:.8,delay:.2})
+    .to('#h-h1',{opacity:1,y:0,duration:1.1},'-=.5')
+    .to('#h-p',{opacity:1,y:0,duration:.85},'-=.65')
+    .to('#h-st',{opacity:1,y:0,duration:.7},'-=.55')
+    .to('#h-bt',{opacity:1,y:0,duration:.65},'-=.5')
+    .to('#h-bg',{opacity:1,y:0,duration:.7,ease:'back.out(1.5)'},'-=.4')
+    .to('#h-sc',{opacity:1,y:0,duration:.5},'-=.3');
+  gsap.to('#h-bg',{y:-6,duration:2.5,ease:'power1.inOut',yoyo:true,repeat:-1,delay:2});
+  document.querySelectorAll('.counter').forEach(el=>{
+    const t=+el.dataset.t,s=el.dataset.s||'';
+    const ob=new IntersectionObserver(en=>{
+      if(en[0].isIntersecting){
+        gsap.to({v:0},{v:t,duration:1.8,ease:'power2.out',onUpdate:function(){el.textContent=Math.round(this.targets()[0].v)+s;}});
+        ob.unobserve(el);
+      }
+    },{threshold:.5});ob.observe(el);
+  });
+}
+
+/* ── SEARCH TABS ── */
+document.querySelectorAll('.s-tab').forEach(t=>{
+  t.addEventListener('click',()=>{document.querySelectorAll('.s-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');});
+});
+
+/* ── MODAL ── */
+function openModal(id){
+  const p=PROPS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('mPrice').textContent=p.price+(p.tag==='rent'?' / month':'');
+  document.getElementById('mTitle').textContent=p.title;
+  document.getElementById('mLoc').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${p.loc}</span>`;
+  document.getElementById('mTags').innerHTML=`<span class="modal-tag">${p.type}</span><span class="modal-tag">${p.bl}</span>`;
+  document.getElementById('mDesc').textContent=p.desc;
+  document.getElementById('mFeats').innerHTML=`
+    <div class="modal-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>${p.beds} Bedrooms</div>
+    <div class="modal-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M4 12h16M4 12a2 2 0 01-2-2V6a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2M4 12v6a2 2 0 002 2h12a2 2 0 002-2v-6"/></svg>${p.baths} Bathrooms</div>
+    <div class="modal-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>${p.sqft.toLocaleString()} sq ft</div>
+    <div class="modal-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Ref: HAV-00${p.id}</div>`;
+  document.getElementById('mImgBg').style.cssText=`width:100%;height:100%;background:linear-gradient(135deg,${p.grad});display:flex;align-items:center;justify-content:center;font-size:.62rem;letter-spacing:.2em;color:rgba(255,255,255,.4)`;
+  document.getElementById('mImgBg').textContent='PROPERTY PHOTO';
+  document.getElementById('propModal').classList.add('open');
+  document.body.classList.add('locked');
+}
+function closeModal(){document.getElementById('propModal').classList.remove('open');document.body.classList.remove('locked');}
+document.getElementById('mClose').addEventListener('click',closeModal);
+document.getElementById('propModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+/* ── CALCULATOR ── */
+function syncI(n){document.getElementById('ip-'+n).value=document.getElementById('rn-'+n).value;}
+function syncR(n){document.getElementById('rn-'+n).value=document.getElementById('ip-'+n).value;}
+function calc(){
+  const price=+document.getElementById('ip-price').value||500000;
+  const downPct=+document.getElementById('ip-down').value||20;
+  const down=Math.round(price*downPct/100);
+  const rate=+document.getElementById('ip-rate').value||6.5;
+  const term=+document.getElementById('ip-term').value||30;
+  const tax=+document.getElementById('ip-tax').value||5000;
+  const ins=+document.getElementById('ip-ins').value||1200;
+  document.getElementById('lv-price').textContent='$'+price.toLocaleString();
+  document.getElementById('lv-down').textContent=downPct+'% ($'+down.toLocaleString()+')';
+  document.getElementById('lv-rate').textContent=rate+'%';
+  document.getElementById('lv-term').textContent=term+' years';
+  document.getElementById('lv-tax').textContent='$'+tax.toLocaleString();
+  document.getElementById('lv-ins').textContent='$'+ins.toLocaleString();
+  const loan=price-down;
+  const r=rate/100/12;
+  const n=term*12;
+  const pi=r===0?loan/n:loan*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+  const monthly=pi+(tax/12)+(ins/12);
+  const totalI=pi*n-loan;
+  const fmt=v=>'$'+Math.round(v).toLocaleString();
+  document.getElementById('c-total').textContent=fmt(monthly);
+  document.getElementById('c-pi').textContent=fmt(pi);
+  document.getElementById('c-tax').textContent=fmt(tax/12);
+  document.getElementById('c-ins').textContent=fmt(ins/12);
+  document.getElementById('c-loan').textContent=fmt(loan);
+  document.getElementById('c-int').textContent=fmt(totalI);
+  document.getElementById('c-cost').textContent=fmt(pi*n+down);
+}
+
+/* ── CONTACT FORM ── */
+function submitCF(e){
+  e.preventDefault();
+  const btn=e.target.querySelector('button[type="submit"]');
+  btn.textContent='Sending…';btn.disabled=true;
+  setTimeout(()=>{
+    e.target.reset();btn.textContent='Send Enquiry';btn.disabled=false;
+    const ok=document.getElementById('cOk');ok.style.display='block';
+    setTimeout(()=>{ok.style.display='none';},5000);
+  },1200);
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ── INIT ── */
+initHome();
+initRev();
+</script>
+</body>
+</html>
